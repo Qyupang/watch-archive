@@ -1965,7 +1965,7 @@ function updateCoverFlowMeta(){
  const items=collectionCardWatches(),w=items[waCardViewerState.index];if(!w)return;
  const count=document.getElementById('waCardViewerCount'),save=document.getElementById('waCardViewerSave');
  if(count)count.innerHTML=collectionCardNumber(waCardViewerState.index)+' &nbsp; · &nbsp; '+(waCardViewerState.index+1)+' / '+items.length;
- if(save)save.setAttribute('onclick','downloadCollectionCard(&quot;'+String(w.id).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'&quot;)');
+ if(save)save.onclick=()=>downloadCollectionCard(w.id);
 }
 function handleCoverFlowCardTap(index){
  if(waCardViewerState.moved)return;
