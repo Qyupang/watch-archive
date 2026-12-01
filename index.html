@@ -1838,7 +1838,7 @@ function updateHomeResults(){
  h.replaceChildren(...temp.childNodes);
  if(list.length){appendWatchBatch();const more=$('#homeLoadMore');if(more&&'IntersectionObserver'in window){homeRenderState.observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))appendWatchBatch()},{rootMargin:'400px'});homeRenderState.observer.observe(more)}}
 }
-const APP_VERSION='v0.1.134';
+const APP_VERSION='v0.1.135';
 const APP_BUILD_DATE='2026.12.01';
 const VERSION_VISIBLE_KEY='watchArchiveShowVersion';
 function isVersionVisible(){try{return localStorage.getItem(VERSION_VISIBLE_KEY)!=='false'}catch(e){return true}}
@@ -1888,22 +1888,10 @@ async function ensureWearLogsLoaded(){if(!currentUser)return;if(wearLogsLoaded&&
 function collectionCardNumber(index){return 'WA-'+String(index+1).padStart(4,'0')}
 function collectionCardWatches(){return watches.filter(w=>w.status==='owned').slice().sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||'')))}
 function openCollectionCards(){
- if(filter!=='owned')filter='owned';
  const items=collectionCardWatches();
- const cards=items.map((w,index)=>{
-  const photo=w.photos?.find(p=>p.cover)||w.photos?.[0]||null;
-  const cardNo=collectionCardNumber(index);
-  const size=String(w.size||'').replace(/\s*mm\s*$/i,'').trim();
-  const purchaseDate=w.purchase_date||'';
-  const model=w.model||'';
-  const note=String(w.note||'').trim();
-  return '<article class="wa-card-item"><div class="wa-card-flip" id="waCard-'+esc(w.id)+'" role="button" tabindex="0" aria-label="'+esc(w.brand||'')+' '+esc(model)+' 카드 앞뒷면 전환" onclick="openCollectionCardViewer(\''+esc(w.id)+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openCollectionCardViewer(\''+esc(w.id)+'\')}"><section class="wa-card-face wa-card-front"><div class="wa-card-mast"><div class="wa-card-no">NO.<br>'+cardNo.replace('WA-','')+'</div><div><div class="wa-card-logo">WATCH ARCHIVE</div><div class="wa-card-kicker">COLLECTION CARD</div></div><div class="wa-card-est">EST.<br>2026</div></div>'+(photo?'<img class="wa-card-photo" src="'+esc(photo.src||'')+'" data-photo-path="'+esc(photo.path||'')+'" alt="'+esc(w.brand||'')+' '+esc(model)+'" loading="lazy">':'<div class="wa-card-photo-empty">YOUR WATCH</div>')+'<div class="wa-card-front-title">'+esc(w.brand||'WATCH')+'</div><div class="wa-card-front-model">'+esc(model||'Untitled')+'</div><div class="wa-card-ref">'+(w.reference?'REF. '+esc(w.reference):'')+'</div><div class="wa-card-specs"><div><small>SIZE</small><strong>'+(size?esc(size)+' mm':'—')+'</strong></div><div><small>MOVEMENT</small><strong>'+esc(w.movement||'—')+'</strong></div><div><small>OWNED SINCE</small><strong>'+(purchaseDate?esc(purchaseDate):'—')+'</strong></div></div></section><section class="wa-card-face wa-card-back"><div class="wa-card-back-heading">WATCH ARCHIVE</div><div class="wa-card-back-kicker">COLLECTION RECORD · '+cardNo+'</div><ul class="wa-card-data"><li><span>BRAND</span><strong>'+esc(w.brand||'—')+'</strong></li><li><span>MODEL</span><strong>'+esc(model||'—')+'</strong></li><li><span>REFERENCE</span><strong>'+esc(w.reference||'—')+'</strong></li><li><span>SIZE</span><strong>'+(size?esc(size)+' mm':'—')+'</strong></li><li><span>MOVEMENT</span><strong>'+esc(w.movement||'—')+'</strong></li><li><span>OWNED SINCE</span><strong>'+esc(purchaseDate||'—')+'</strong></li></ul><div class="wa-card-note-label">MY NOTE</div><div class="wa-card-note">'+(note?esc(note):'아직 기록된 이야기가 없습니다.')+'</div><div class="wa-card-back-footer">WATCH ARCHIVE<small>PERSONAL COLLECTION</small></div></section></div><div class="wa-card-actions"><button type="button" onclick="flipCollectionCard(\''+esc(w.id)+'\')">앞면 / 뒷면</button><button type="button" onclick="downloadCollectionCard(\''+esc(w.id)+'\')">카드 이미지 저장</button></div></article>';
- }).join('');
- $('#app').innerHTML='<main class="app wa-card-album"><div class="wa-card-album-head"><div><div class="eyebrow">PERSONAL WATCH ARCHIVE</div><div class="wa-card-album-title">Collection Cards</div><div class="wa-card-album-sub">'+items.length+' CARDS · YOUR COLLECTION</div></div><button class="icon" type="button" onclick="renderHome()" aria-label="My Watches로 돌아가기">←</button></div>'+(cards?'<div class="wa-card-grid">'+cards+'</div>':'<div class="wa-card-empty">아직 등록된 시계가 없습니다.<br>My Watches에서 첫 번째 시계를 등록해 보세요.</div>')+'</main>'+nav();
- hydrateCollectionCardImages();
- window.scrollTo(0,0);
+ if(!items.length){toast('아직 등록된 시계가 없습니다.');return}
+ openCollectionCardViewer(items[0].id);
 }
-
 
 
 let waCardViewerState={watchId:null,index:0,progress:0,flipped:false,pointerId:null,startX:0,startY:0,lastX:0,lastTime:0,velocity:0,dragging:false,moved:false};
