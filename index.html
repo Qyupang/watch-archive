@@ -1041,6 +1041,23 @@ button:not(.wear-day),[role="button"]:not(.wear-day){min-inline-size:44px;min-bl
 
 
 
+
+/* Full-viewport Cover Flow surface */
+.wa-card-viewer{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;z-index:2147483000;box-sizing:border-box;background:radial-gradient(ellipse at 50% 42%,#343434 0%,#202020 58%,#151515 100%);color:#f4f0e7;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 calc(env(safe-area-inset-bottom,0px) + 12px);overflow:hidden;isolation:isolate}
+.wa-card-viewer *{box-sizing:border-box}
+.wa-card-viewer-top{display:flex;align-items:center;justify-content:space-between;min-height:48px;flex:0 0 auto;padding:0 22px}
+.wa-card-viewer-brand{font:12px Georgia,serif;letter-spacing:.22em;color:#e9e2d5}
+.wa-card-viewer-close{width:44px;height:44px;border:1px solid #777;border-radius:50%;background:#777;color:#fff;font-size:27px;line-height:1}
+.wa-card-viewer-stage{position:relative;flex:1 1 auto;min-height:0;width:100%;display:block;overflow:hidden;perspective:1400px;touch-action:none;user-select:none;-webkit-user-select:none}
+.wa-card-viewer-count{font:11px Georgia,serif;letter-spacing:.18em;color:#c9c1b2;text-align:center;margin:8px 0 12px;flex:0 0 auto}
+.wa-card-viewer-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex:0 0 auto;padding:0 14px}
+.wa-card-viewer-controls button{height:44px;min-width:112px;padding:0 17px;border:1px solid #777;border-radius:24px;background:#292929;color:#f4f0e7;font-size:12px}
+.wa-card-viewer-hint{text-align:center;font-size:10px;letter-spacing:.1em;color:#a9a296;margin-top:10px;flex:0 0 auto;padding:0 12px}
+.wa-card-viewer-arrows{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 8px;pointer-events:none;z-index:1000}
+.wa-card-viewer-arrows button{pointer-events:auto;width:34px;height:54px;border:0;background:#ffffff12;color:#eee;border-radius:20px;font-size:25px}
+body.wa-card-viewer-open{overflow:hidden!important;overscroll-behavior:none}
+@media(max-height:650px){.wa-card-viewer{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}.wa-card-viewer-count{margin:3px 0 7px}.wa-card-viewer-hint{margin-top:6px}}
+
 /* Continuous, inertial Cover Flow */
 .wa-card-viewer-stage{touch-action:none;cursor:grab}
 .wa-card-viewer-stage.is-dragging{cursor:grabbing}
@@ -1821,7 +1838,7 @@ function updateHomeResults(){
  h.replaceChildren(...temp.childNodes);
  if(list.length){appendWatchBatch();const more=$('#homeLoadMore');if(more&&'IntersectionObserver'in window){homeRenderState.observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))appendWatchBatch()},{rootMargin:'400px'});homeRenderState.observer.observe(more)}}
 }
-const APP_VERSION='v0.1.133';
+const APP_VERSION='v0.1.134';
 const APP_BUILD_DATE='2026.12.01';
 const VERSION_VISIBLE_KEY='watchArchiveShowVersion';
 function isVersionVisible(){try{return localStorage.getItem(VERSION_VISIBLE_KEY)!=='false'}catch(e){return true}}
@@ -1896,6 +1913,7 @@ function collectionCardFaceMarkup(w,index){
 }
 function openCollectionCardViewer(id){
  const items=collectionCardWatches(),index=items.findIndex(w=>w.id===id);if(index<0)return;
+ document.body.classList.add('wa-card-viewer-open');
  waCardViewerState={watchId:id,index,progress:index,flipped:false,pointerId:null,startX:0,startY:0,lastX:0,lastTime:0,velocity:0,dragging:false,moved:false};
  renderCollectionCardViewer();
 }
@@ -1982,7 +2000,7 @@ function moveCollectionCardViewer(delta){
  if(next===waCardViewerState.index)return;
  settleCoverFlowAt(next);
 }
-function closeCollectionCardViewer(){document.getElementById('waCardViewer')?.remove();waCardViewerState={watchId:null,index:0,progress:0,flipped:false,pointerId:null,startX:0,startY:0,lastX:0,lastTime:0,velocity:0,dragging:false,moved:false}}
+function closeCollectionCardViewer(){document.getElementById('waCardViewer')?.remove();document.body.classList.remove('wa-card-viewer-open');waCardViewerState={watchId:null,index:0,progress:0,flipped:false,pointerId:null,startX:0,startY:0,lastX:0,lastTime:0,velocity:0,dragging:false,moved:false}}
 
 function flipCollectionCard(id){const card=document.getElementById('waCard-'+id);if(!card)return;card.classList.toggle('is-flipped')}
 async function hydrateCollectionCardImages(){
