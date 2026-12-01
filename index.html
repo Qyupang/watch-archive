@@ -999,6 +999,34 @@ button:not(.wear-day),[role="button"]:not(.wear-day){min-inline-size:44px;min-bl
 .wear-day .wear-calendar-marker{width:5px;height:5px;flex-basis:5px;border:0}
 .wear-day-empty{aspect-ratio:1;min-width:0}
 .wear-day:active:not(:disabled){transform:scale(.94)}
+
+/* Collection Cards — quiet editorial identity */
+.wa-card-entry{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 20px;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);text-align:left;width:100%}
+.wa-card-entry-copy{min-width:0}.wa-card-entry-title{font:20px Georgia,serif;letter-spacing:.01em}.wa-card-entry-sub{font-size:11px;color:var(--muted);margin-top:5px}.wa-card-entry-mark{font:24px Georgia,serif;color:var(--muted)}
+.wa-card-album{padding-bottom:28px}.wa-card-album-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 22px}.wa-card-album-title{font:30px Georgia,serif}.wa-card-album-sub{font-size:11px;color:var(--muted);letter-spacing:.12em;margin-top:5px}
+.wa-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+.wa-card-item{min-width:0}.wa-card-flip{position:relative;width:100%;aspect-ratio:2/3;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.7,.2,1);cursor:pointer}.wa-card-flip.is-flipped{transform:rotateY(180deg)}
+.wa-card-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid #c9c1b2;border-radius:9px;background:#f5f0e5;color:#1b1a17;box-shadow:0 5px 16px #211b1114;padding:7%;display:flex;flex-direction:column}
+.wa-card-face:before{content:"";position:absolute;inset:3%;border:1px solid #aaa18f;border-radius:5px;pointer-events:none}
+.wa-card-front{z-index:1}.wa-card-back{transform:rotateY(180deg);padding:8%}
+.wa-card-mast{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:5px;text-align:center;margin-bottom:5%}
+.wa-card-no,.wa-card-est{font:clamp(7px,1.7vw,10px) Georgia,serif;letter-spacing:.12em;line-height:1.4;min-width:24px}
+.wa-card-logo{font:clamp(11px,2.8vw,17px) Georgia,serif;letter-spacing:.13em;white-space:nowrap}.wa-card-kicker{font:clamp(6px,1.45vw,9px) Georgia,serif;letter-spacing:.22em;margin-top:3px}
+.wa-card-photo{position:relative;width:100%;aspect-ratio:1/1;object-fit:cover;background:#e7e1d5;border-radius:3px;display:block}
+.wa-card-photo-empty{position:relative;width:100%;aspect-ratio:1/1;background:#e9e3d7;display:flex;align-items:center;justify-content:center;color:#918a7c;font:italic 17px Georgia,serif;letter-spacing:.1em}
+.wa-card-front-title{position:relative;text-align:center;margin:5% 0 2%;font:clamp(16px,4.2vw,25px) Georgia,serif;letter-spacing:.07em;line-height:1.1;overflow-wrap:anywhere}
+.wa-card-front-model{position:relative;text-align:center;font:clamp(8px,2vw,12px) Georgia,serif;letter-spacing:.11em;line-height:1.35;min-height:1.35em}
+.wa-card-ref{position:relative;text-align:center;font:clamp(7px,1.7vw,10px) Georgia,serif;letter-spacing:.16em;margin-top:2%}
+.wa-card-specs{position:relative;margin-top:auto;padding-top:5%;border-top:1px solid #c9c1b2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;text-align:center}
+.wa-card-specs>div+div{border-left:1px solid #c9c1b2}.wa-card-specs small{display:block;font:clamp(6px,1.4vw,8px) Georgia,serif;letter-spacing:.12em;color:#6d675d}.wa-card-specs strong{display:block;font:clamp(8px,1.9vw,12px) Georgia,serif;margin-top:4px;overflow-wrap:anywhere;font-weight:500}
+.wa-card-back-heading{position:relative;text-align:center;font:clamp(12px,3vw,18px) Georgia,serif;letter-spacing:.13em;margin:2% 0 1%}.wa-card-back-kicker{position:relative;text-align:center;font:clamp(6px,1.5vw,9px) Georgia,serif;letter-spacing:.2em;margin-bottom:8%}
+.wa-card-data{position:relative;margin:0;padding:0;list-style:none}.wa-card-data li{display:grid;grid-template-columns:38% 1fr;gap:5px;border-top:1px solid #d2cabb;padding:3.5% 0;font-size:clamp(7px,1.7vw,10px);line-height:1.25}.wa-card-data li:last-child{border-bottom:1px solid #d2cabb}.wa-card-data span{font:clamp(6px,1.45vw,9px) Georgia,serif;letter-spacing:.12em;color:#6d675d}.wa-card-data strong{font:clamp(8px,1.8vw,11px) Georgia,serif;font-weight:500;overflow-wrap:anywhere}
+.wa-card-note-label{position:relative;font:clamp(7px,1.7vw,10px) Georgia,serif;letter-spacing:.2em;margin-top:9%}.wa-card-note{position:relative;font-size:clamp(8px,1.8vw,11px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4%;max-height:22%;overflow:hidden;color:#39352e}
+.wa-card-back-footer{position:relative;margin-top:auto;padding-top:7%;border-top:1px solid #c9c1b2;text-align:center;font:clamp(8px,1.9vw,11px) Georgia,serif;letter-spacing:.2em}.wa-card-back-footer small{display:block;font-size:.72em;margin-top:5px;letter-spacing:.24em}
+.wa-card-actions{display:flex;gap:6px;margin-top:9px}.wa-card-actions button{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);padding:9px 4px;font-size:10px}
+.wa-card-empty{padding:34px 18px;border:1px solid var(--line);border-radius:14px;text-align:center;background:var(--paper);color:var(--muted);font-size:13px;line-height:1.7}
+@media(min-width:560px){.wa-card-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 16px}.wa-card-album{padding-left:24px;padding-right:24px}}
+@media(prefers-reduced-motion:reduce){.wa-card-flip{transition:none}}
 </style></head>
 <body><div id="startupSplash" role="status" aria-label="Watch Archive 로딩 중"><img class="splash-light" src="logo-wordmark.svg" alt="WATCH ARCHIVE"><img class="splash-dark" src="logo-wordmark-dark.svg" alt="WATCH ARCHIVE"></div><div id="app"></div><div id="toast" class="toast hidden" role="status" aria-live="polite" aria-atomic="true"></div>
 <script>/* Keep splash dismissal independent from app initialization. */(function(){var splash=document.getElementById("startupSplash");if(!splash)return;var hide=function(){splash.classList.add("is-hidden")};window.addEventListener("load",function(){setTimeout(hide,1500)},{once:true});setTimeout(hide,2200)})();</script>
@@ -1761,8 +1789,8 @@ function updateHomeResults(){
  h.replaceChildren(...temp.childNodes);
  if(list.length){appendWatchBatch();const more=$('#homeLoadMore');if(more&&'IntersectionObserver'in window){homeRenderState.observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))appendWatchBatch()},{rootMargin:'400px'});homeRenderState.observer.observe(more)}}
 }
-const APP_VERSION='v0.1.127';
-const APP_BUILD_DATE='2026.11.03';
+const APP_VERSION='v0.1.128';
+const APP_BUILD_DATE='2026.12.01';
 const VERSION_VISIBLE_KEY='watchArchiveShowVersion';
 function isVersionVisible(){try{return localStorage.getItem(VERSION_VISIBLE_KEY)!=='false'}catch(e){return true}}
 function setVersionVisibility(checked){try{localStorage.setItem(VERSION_VISIBLE_KEY,checked?'true':'false')}catch(e){}settings()}
@@ -1807,10 +1835,84 @@ function switchCollection(next){
 function collectionOverviewHtml(){const owned=watches.filter(w=>w.status==='owned'),brands=new Set(owned.map(w=>String(w.brand||'').trim()).filter(Boolean)).size;return '<div class="collection-overview" aria-label="내 컬렉션 요약"><div class="collection-overview-item"><strong>'+owned.length+'</strong><span>WATCHES</span></div><div class="collection-overview-item"><strong>'+brands+'</strong><span>BRANDS</span></div><div class="collection-overview-item"><strong>'+(wearLogs||[]).length+'</strong><span>WEAR LOGS</span></div></div>'}
 let wearLogsLoaded=false,wearLogsLoading=null,wearLogsUserId=null;
 async function ensureWearLogsLoaded(){if(!currentUser)return;if(wearLogsLoaded&&wearLogsUserId===currentUser.id)return;if(wearLogsLoading)return wearLogsLoading;const userId=currentUser.id;wearLogs=[];wearLogsLoaded=false;wearLogsLoading=(async()=>{try{const{data,error}=await supabaseClient.from('wear_logs').select('id,watch_id,wear_date,created_at,photo_paths,note').eq('user_id',userId).order('wear_date',{ascending:false});if(error)throw error;if(currentUser?.id===userId){wearLogs=data||[];wearLogsLoaded=true;wearLogsUserId=userId;const summary=document.getElementById('collectionOverview');if(summary)summary.innerHTML=collectionOverviewHtml()}}catch(error){console.warn('Wear summary unavailable',error)}finally{wearLogsLoading=null}})();return wearLogsLoading}
+
+function collectionCardNumber(index){return 'WA-'+String(index+1).padStart(4,'0')}
+function collectionCardWatches(){return watches.filter(w=>w.status==='owned').slice().sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||'')))}
+function openCollectionCards(){
+ if(filter!=='owned')filter='owned';
+ const items=collectionCardWatches();
+ const cards=items.map((w,index)=>{
+  const photo=w.photos?.find(p=>p.cover)||w.photos?.[0]||null;
+  const cardNo=collectionCardNumber(index);
+  const size=String(w.size||'').replace(/\\s*mm\\s*$/i,'').trim();
+  const purchaseDate=w.purchase_date||'';
+  const model=w.model||'';
+  const note=String(w.note||'').trim();
+  return '<article class="wa-card-item"><div class="wa-card-flip" id="waCard-'+esc(w.id)+'" role="button" tabindex="0" aria-label="'+esc(w.brand||'')+' '+esc(model)+' 카드 앞뒷면 전환" onclick="flipCollectionCard(\''+esc(w.id)+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();flipCollectionCard(\''+esc(w.id)+'\')}"><section class="wa-card-face wa-card-front"><div class="wa-card-mast"><div class="wa-card-no">NO.<br>'+cardNo.replace('WA-','')+'</div><div><div class="wa-card-logo">WATCH ARCHIVE</div><div class="wa-card-kicker">COLLECTION CARD</div></div><div class="wa-card-est">EST.<br>2026</div></div>'+(photo?'<img class="wa-card-photo" src="'+esc(photo.src||'')+'" data-photo-path="'+esc(photo.path||'')+'" alt="'+esc(w.brand||'')+' '+esc(model)+'" loading="lazy">':'<div class="wa-card-photo-empty">YOUR WATCH</div>')+'<div class="wa-card-front-title">'+esc(w.brand||'WATCH')+'</div><div class="wa-card-front-model">'+esc(model||'Untitled')+'</div><div class="wa-card-ref">'+(w.reference?'REF. '+esc(w.reference):'')+'</div><div class="wa-card-specs"><div><small>SIZE</small><strong>'+(size?esc(size)+' mm':'—')+'</strong></div><div><small>MOVEMENT</small><strong>'+esc(w.movement||'—')+'</strong></div><div><small>OWNED SINCE</small><strong>'+(purchaseDate?esc(purchaseDate):'—')+'</strong></div></div></section><section class="wa-card-face wa-card-back"><div class="wa-card-back-heading">WATCH ARCHIVE</div><div class="wa-card-back-kicker">COLLECTION RECORD · '+cardNo+'</div><ul class="wa-card-data"><li><span>BRAND</span><strong>'+esc(w.brand||'—')+'</strong></li><li><span>MODEL</span><strong>'+esc(model||'—')+'</strong></li><li><span>REFERENCE</span><strong>'+esc(w.reference||'—')+'</strong></li><li><span>SIZE</span><strong>'+(size?esc(size)+' mm':'—')+'</strong></li><li><span>MOVEMENT</span><strong>'+esc(w.movement||'—')+'</strong></li><li><span>OWNED SINCE</span><strong>'+esc(purchaseDate||'—')+'</strong></li></ul><div class="wa-card-note-label">MY NOTE</div><div class="wa-card-note">'+(note?esc(note):'아직 기록된 이야기가 없습니다.')+'</div><div class="wa-card-back-footer">WATCH ARCHIVE<small>PERSONAL COLLECTION</small></div></section></div><div class="wa-card-actions"><button type="button" onclick="flipCollectionCard(\''+esc(w.id)+'\')">앞면 / 뒷면</button><button type="button" onclick="downloadCollectionCard(\''+esc(w.id)+'\')">카드 이미지 저장</button></div></article>';
+ }).join('');
+ $('#app').innerHTML='<main class="app wa-card-album"><div class="wa-card-album-head"><div><div class="eyebrow">PERSONAL WATCH ARCHIVE</div><div class="wa-card-album-title">Collection Cards</div><div class="wa-card-album-sub">'+items.length+' CARDS · YOUR COLLECTION</div></div><button class="icon" type="button" onclick="renderHome()" aria-label="My Watches로 돌아가기">←</button></div>'+(cards?'<div class="wa-card-grid">'+cards+'</div>':'<div class="wa-card-empty">아직 등록된 시계가 없습니다.<br>My Watches에서 첫 번째 시계를 등록해 보세요.</div>')+'</main>'+nav();
+ hydrateCollectionCardImages();
+ window.scrollTo(0,0);
+}
+function flipCollectionCard(id){const card=document.getElementById('waCard-'+id);if(!card)return;card.classList.toggle('is-flipped')}
+async function hydrateCollectionCardImages(){
+ const imgs=[...document.querySelectorAll('.wa-card-photo[data-photo-path]')];
+ await Promise.all(imgs.map(async img=>{
+  const path=img.dataset.photoPath;if(!path)return;
+  let url=img.getAttribute('src')||'';
+  if(!url){try{url=await loadWatchImageFromCache(path)}catch(e){}}
+  if(!url){try{url=await refreshPhotoUrl(path)}catch(e){}}
+  if(url&&img.isConnected&&img.getAttribute('src')!==url)img.src=url;
+ }));
+}
+async function downloadCollectionCard(id){
+ const w=watches.find(x=>x.id===id);if(!w)return;
+ const index=collectionCardWatches().findIndex(x=>x.id===id);
+ const no=collectionCardNumber(Math.max(0,index));
+ const canvas=document.createElement('canvas');canvas.width=2400;canvas.height=1800;
+ const ctx=canvas.getContext('2d');if(!ctx)return toast('카드 이미지를 만들지 못했어요');
+ const drawCard=(x,back)=>{
+  ctx.save();ctx.fillStyle='#f5f0e5';ctx.fillRect(x,0,1200,1800);ctx.strokeStyle='#aaa18f';ctx.lineWidth=3;ctx.strokeRect(x+36,36,1128,1728);ctx.strokeRect(x+52,52,1096,1696);
+  ctx.fillStyle='#1b1a17';ctx.textAlign='center';ctx.font='52px Georgia';ctx.fillText('WATCH ARCHIVE',x+600,125);ctx.font='24px Georgia';ctx.fillText(back?'COLLECTION RECORD':'COLLECTION CARD',x+600,170);
+  if(!back){
+   ctx.textAlign='left';ctx.font='22px Georgia';ctx.fillText('NO. '+no.replace('WA-',''),x+90,125);
+   ctx.textAlign='center';
+   ctx.fillStyle='#e9e3d7';ctx.fillRect(x+100,220,1000,1000);
+   ctx.fillStyle='#8b8376';ctx.font='italic 38px Georgia';ctx.fillText('WATCH PHOTOGRAPH',x+600,740);
+   ctx.fillStyle='#1b1a17';ctx.font='76px Georgia';ctx.fillText(String(w.brand||'WATCH').slice(0,22),x+600,1320);
+   ctx.font='40px Georgia';ctx.fillText(String(w.model||'').slice(0,36),x+600,1390);
+   ctx.font='28px Georgia';ctx.fillText(w.reference?'REF. '+w.reference:'',x+600,1450);
+   ctx.strokeStyle='#c9c1b2';ctx.beginPath();ctx.moveTo(x+90,1510);ctx.lineTo(x+1110,1510);ctx.stroke();
+   ctx.font='24px Georgia';ctx.fillText('SIZE  '+(w.size||'—')+'     ·     '+(w.movement||'—')+'     ·     '+(w.purchase_date||'—'),x+600,1585);
+  }else{
+   ctx.textAlign='left';const rows=[['BRAND',w.brand],['MODEL',w.model],['REFERENCE',w.reference],['SIZE',w.size],['MOVEMENT',w.movement],['OWNED SINCE',w.purchase_date]];
+   let y=300;ctx.font='30px Georgia';
+   rows.forEach(([label,value])=>{ctx.strokeStyle='#d2cabb';ctx.beginPath();ctx.moveTo(x+100,y-35);ctx.lineTo(x+1100,y-35);ctx.stroke();ctx.fillStyle='#6d675d';ctx.fillText(label,x+120,y);ctx.fillStyle='#1b1a17';ctx.fillText(String(value||'—').slice(0,40),x+520,y);y+=105});
+   ctx.font='26px Georgia';ctx.fillStyle='#1b1a17';ctx.fillText('MY NOTE',x+100,1060);
+   const words=String(w.note||'아직 기록된 이야기가 없습니다.').split(/\\s+/);let line='',ny=1120;ctx.font='28px sans-serif';
+   words.forEach(word=>{const test=line?line+' '+word:word;if(ctx.measureText(test).width>960){ctx.fillText(line,x+100,ny);line=word;ny+=48}else line=test});if(line)ctx.fillText(line,x+100,ny);
+   ctx.textAlign='center';ctx.font='36px Georgia';ctx.fillText('WATCH ARCHIVE',x+600,1630);
+  }
+  ctx.restore();
+ };
+ drawCard(0,false);drawCard(1200,true);
+ const photo=w.photos?.find(p=>p.cover)||w.photos?.[0];
+ if(photo?.path){
+  try{
+   let url=photo.src||await refreshPhotoUrl(photo.path);
+   if(url){const img=new Image();img.crossOrigin='anonymous';img.src=url;await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject});ctx.save();ctx.beginPath();ctx.rect(100,220,1000,1000);ctx.clip();const scale=Math.max(1000/img.width,1000/img.height);const dw=img.width*scale,dh=img.height*scale;ctx.drawImage(img,100+(1000-dw)/2,220+(1000-dh)/2,dw,dh);ctx.restore()}
+  }catch(e){console.warn('Card photo export unavailable',e)}
+ }
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)return toast('카드 이미지를 저장하지 못했어요');
+ const file=new File([blob],'watch-archive-'+no+'.png',{type:'image/png'});
+ if(navigator.share&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Watch Archive · '+(w.brand||'')+' '+(w.model||'')}) ;return}catch(e){if(e.name==='AbortError')return}}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
 function renderHome(){
 if(detail){renderDetail();return}
 
-$('#app').innerHTML='<main class="app"><div class="top"><div><div class="eyebrow">PERSONAL WATCH ARCHIVE</div><div class="brand">Watch Archive</div></div></div><div class="tabs"><button class="tab '+(filter==='owned'?'active':'')+'" onclick="switchCollection(\'owned\')">My Watches</button><button class="tab '+(filter==='archive'?'active':'')+'" onclick="switchCollection(\'archive\')">Archive</button></div>'+(filter==='owned'?'<div id="collectionOverview">'+collectionOverviewHtml()+'</div>':'')+'<input id="homeSearch" class="search" aria-label="시계 컬렉션 검색" placeholder="브랜드, 모델, 레퍼런스, 태그 검색" value="'+esc(query)+'" oninput="query=this.value;updateHomeResults()">'+(filter==='owned'?'<div id="possessionFilterRoot">'+possessionFilterHtml()+'</div>':'')+'<div id="brandFilterRoot">'+brandFilterHtml()+'</div><div id="homeResults"></div></main><button class="fab" onclick="openEditor()">＋</button>'+nav();
+$('#app').innerHTML='<main class="app"><div class="top"><div><div class="eyebrow">PERSONAL WATCH ARCHIVE</div><div class="brand">Watch Archive</div></div></div><div class="tabs"><button class="tab '+(filter==='owned'?'active':'')+'" onclick="switchCollection(\'owned\')">My Watches</button><button class="tab '+(filter==='archive'?'active':'')+'" onclick="switchCollection(\'archive\')">Archive</button></div>'+(filter==='owned'?'<div id="collectionOverview">'+collectionOverviewHtml()+'</div><button type="button" class="wa-card-entry" onclick="openCollectionCards()"><span class="wa-card-entry-copy"><span class="wa-card-entry-title">Collection Cards</span><span class="wa-card-entry-sub">내 시계를 카드 앨범으로 감상하기</span></span><span class="wa-card-entry-mark" aria-hidden="true">↗</span></button>':'')+'<input id="homeSearch" class="search" aria-label="시계 컬렉션 검색" placeholder="브랜드, 모델, 레퍼런스, 태그 검색" value="'+esc(query)+'" oninput="query=this.value;updateHomeResults()">'+(filter==='owned'?'<div id="possessionFilterRoot">'+possessionFilterHtml()+'</div>':'')+'<div id="brandFilterRoot">'+brandFilterHtml()+'</div><div id="homeResults"></div></main><button class="fab" onclick="openEditor()">＋</button>'+nav();
 
 
 updateHomeResults();if(filter==='owned')ensureWearLogsLoaded().then(()=>{if(document.getElementById('collectionOverview'))document.getElementById('collectionOverview').innerHTML=collectionOverviewHtml();if(['wearCount','lastWorn'].includes(sortMode))updateHomeResults()});const vi=document.createElement('div');vi.innerHTML=versionIndicator();const main=document.querySelector('#app main.app');if(main&&vi.firstElementChild)main.appendChild(vi.firstElementChild)
