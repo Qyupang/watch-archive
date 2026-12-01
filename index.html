@@ -1844,7 +1844,7 @@ function openCollectionCards(){
  const cards=items.map((w,index)=>{
   const photo=w.photos?.find(p=>p.cover)||w.photos?.[0]||null;
   const cardNo=collectionCardNumber(index);
-  const size=String(w.size||'').replace(/\\s*mm\\s*$/i,'').trim();
+  const size=String(w.size||'').replace(/\s*mm\s*$/i,'').trim();
   const purchaseDate=w.purchase_date||'';
   const model=w.model||'';
   const note=String(w.note||'').trim();
@@ -1889,7 +1889,7 @@ async function downloadCollectionCard(id){
    let y=300;ctx.font='30px Georgia';
    rows.forEach(([label,value])=>{ctx.strokeStyle='#d2cabb';ctx.beginPath();ctx.moveTo(x+100,y-35);ctx.lineTo(x+1100,y-35);ctx.stroke();ctx.fillStyle='#6d675d';ctx.fillText(label,x+120,y);ctx.fillStyle='#1b1a17';ctx.fillText(String(value||'—').slice(0,40),x+520,y);y+=105});
    ctx.font='26px Georgia';ctx.fillStyle='#1b1a17';ctx.fillText('MY NOTE',x+100,1060);
-   const words=String(w.note||'아직 기록된 이야기가 없습니다.').split(/\\s+/);let line='',ny=1120;ctx.font='28px sans-serif';
+   const words=String(w.note||'아직 기록된 이야기가 없습니다.').split(/\s+/);let line='',ny=1120;ctx.font='28px sans-serif';
    words.forEach(word=>{const test=line?line+' '+word:word;if(ctx.measureText(test).width>960){ctx.fillText(line,x+100,ny);line=word;ny+=48}else line=test});if(line)ctx.fillText(line,x+100,ny);
    ctx.textAlign='center';ctx.font='36px Georgia';ctx.fillText('WATCH ARCHIVE',x+600,1630);
   }
