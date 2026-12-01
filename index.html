@@ -1027,6 +1027,17 @@ button:not(.wear-day),[role="button"]:not(.wear-day){min-inline-size:44px;min-bl
 .wa-card-empty{padding:34px 18px;border:1px solid var(--line);border-radius:14px;text-align:center;background:var(--paper);color:var(--muted);font-size:13px;line-height:1.7}
 @media(min-width:560px){.wa-card-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 16px}.wa-card-album{padding-left:24px;padding-right:24px}}
 @media(prefers-reduced-motion:reduce){.wa-card-flip{transition:none}}
+
+/* Collection Cards: one large card per row for clear mobile viewing */
+.wa-card-grid{grid-template-columns:minmax(0,1fr);gap:30px}
+.wa-card-item{width:100%;max-width:520px;margin:0 auto}
+.wa-card-flip{width:100%;aspect-ratio:2/3}
+.wa-card-actions{gap:10px;margin-top:11px}
+.wa-card-actions button{min-height:46px;font-size:12px}
+@media(min-width:560px){
+ .wa-card-grid{grid-template-columns:minmax(0,1fr);gap:36px}
+ .wa-card-album{padding-left:24px;padding-right:24px}
+}
 </style></head>
 <body><div id="startupSplash" role="status" aria-label="Watch Archive 로딩 중"><img class="splash-light" src="logo-wordmark.svg" alt="WATCH ARCHIVE"><img class="splash-dark" src="logo-wordmark-dark.svg" alt="WATCH ARCHIVE"></div><div id="app"></div><div id="toast" class="toast hidden" role="status" aria-live="polite" aria-atomic="true"></div>
 <script>/* Keep splash dismissal independent from app initialization. */(function(){var splash=document.getElementById("startupSplash");if(!splash)return;var hide=function(){splash.classList.add("is-hidden")};window.addEventListener("load",function(){setTimeout(hide,1500)},{once:true});setTimeout(hide,2200)})();</script>
@@ -1789,7 +1800,7 @@ function updateHomeResults(){
  h.replaceChildren(...temp.childNodes);
  if(list.length){appendWatchBatch();const more=$('#homeLoadMore');if(more&&'IntersectionObserver'in window){homeRenderState.observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))appendWatchBatch()},{rootMargin:'400px'});homeRenderState.observer.observe(more)}}
 }
-const APP_VERSION='v0.1.128';
+const APP_VERSION='v0.1.129';
 const APP_BUILD_DATE='2026.12.01';
 const VERSION_VISIBLE_KEY='watchArchiveShowVersion';
 function isVersionVisible(){try{return localStorage.getItem(VERSION_VISIBLE_KEY)!=='false'}catch(e){return true}}
