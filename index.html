@@ -1001,8 +1001,14 @@ button:not(.wear-day),[role="button"]:not(.wear-day){min-inline-size:44px;min-bl
 .wear-day:active:not(:disabled){transform:scale(.94)}
 
 /* Collection Cards — quiet editorial identity */
-.wa-card-entry{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 20px;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);text-align:left;width:100%}
-.wa-card-entry-copy{min-width:0}.wa-card-entry-title{font:20px Georgia,serif;letter-spacing:.01em}.wa-card-entry-sub{font-size:11px;color:var(--muted);margin-top:5px}.wa-card-entry-mark{font:24px Georgia,serif;color:var(--muted)}
+.wa-card-entry{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:16px 0 22px;padding:22px 20px;border:1px solid var(--line);border-radius:18px;background:var(--paper);color:var(--ink);text-align:left;width:100%;min-height:132px;box-shadow:0 2px 10px #00000008;transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.wa-card-entry:active{transform:scale(.99)}
+.wa-card-entry-copy{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:10px}
+.wa-card-entry-title{font:clamp(25px,6vw,30px)/1.05 Georgia,serif;letter-spacing:.005em;white-space:normal}
+.wa-card-entry-sub{font-size:13px;line-height:1.55;letter-spacing:.015em;color:var(--muted);margin:0;word-break:keep-all}
+.wa-card-entry-mark{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:50%;background:var(--soft);font:26px/1 Georgia,serif;color:var(--muted);transition:background .2s ease,color .2s ease}
+@media(hover:hover){.wa-card-entry:hover{border-color:var(--muted);box-shadow:0 5px 18px #0000000d}.wa-card-entry:hover .wa-card-entry-mark{background:var(--ink);color:var(--bg)}}
+@media(max-width:380px){.wa-card-entry{padding:19px 16px;min-height:122px;gap:12px}.wa-card-entry-title{font-size:25px}.wa-card-entry-sub{font-size:12px}.wa-card-entry-mark{width:42px;height:42px;flex-basis:42px;font-size:23px}}
 .wa-card-album{padding-bottom:28px}.wa-card-album-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 22px}.wa-card-album-title{font:30px Georgia,serif}.wa-card-album-sub{font-size:11px;color:var(--muted);letter-spacing:.12em;margin-top:5px}
 .wa-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
 .wa-card-item{min-width:0}.wa-card-flip{position:relative;width:100%;aspect-ratio:2/3;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.7,.2,1);cursor:pointer}.wa-card-flip.is-flipped{transform:rotateY(180deg)}
