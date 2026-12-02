@@ -110,6 +110,91 @@
     }
   }
 
+  function ensureQrScanStyles(){
+    if(document.getElementById('waQrScanStyles'))return;
+    const style=document.createElement('style');style.id='waQrScanStyles';
+    style.textContent=[
+      '.wa-qr-panel{margin:26px 0 18px;padding:18px 0 4px;border-top:1px solid var(--line,rgba(23,24,26,.14));color:var(--ink,#171717)}',
+      '.wa-qr-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;font-size:10px;letter-spacing:.12em;color:var(--muted,#77736b)}',
+      '.wa-qr-status{font-size:11px;letter-spacing:0;text-align:right}',
+      '.wa-qr-viewfinder{position:relative;width:min(100%,300px);height:220px;margin:0 auto;border-radius:18px;overflow:hidden;touch-action:none;cursor:grab;background:var(--paper,#f5f3ee);outline:none}',
+      '.wa-qr-viewfinder:active{cursor:grabbing}.wa-qr-viewfinder:focus-visible{outline:2px solid var(--ink,#171717);outline-offset:3px}',
+      '.wa-qr-viewfinder canvas{position:absolute;inset:0;display:block}',
+      '.wa-qr-link{position:absolute;left:50%;top:50%;width:min(220px,calc(100% - 24px));height:44px;margin:-22px 0 0 -110px;border-radius:999px;background:var(--wa-qr-pill,rgba(23,24,26,.08));display:flex;align-items:center;padding:0 7px 0 12px;gap:8px;opacity:0;clip-path:inset(0 50% 0 50% round 999px);pointer-events:none;will-change:clip-path,opacity}',
+      '.wa-qr-check{width:20px;height:20px;flex:none;border-radius:50%;background:#27834b;color:#fff;display:grid;place-items:center;will-change:transform}.wa-qr-check svg{width:12px;height:12px}',
+      '.wa-qr-url{flex:1;min-width:0;font-size:12px;font-weight:500;color:var(--wa-qr-ink,#171717);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.wa-qr-open{width:30px;height:30px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:999px;background:var(--wa-qr-ink,#171717);color:var(--wa-qr-paper,#f5f3ee);cursor:pointer}.wa-qr-open svg{width:15px;height:15px}',
+      '.wa-qr-caption{margin:10px 0 0;text-align:center;font-size:11px;line-height:1.6;color:var(--muted,#77736b)}',
+      '#waQrScan{--wa-qr-ink:var(--ink,#171717);--wa-qr-paper:var(--paper,#f5f3ee);--wa-qr-pill:rgba(23,24,26,.08)}',
+      '.dark #waQrScan{--wa-qr-ink:var(--ink,#f5f3ee);--wa-qr-paper:var(--paper,#171614);--wa-qr-pill:rgba(245,243,238,.1)}'
+    ].join('');
+    document.head.appendChild(style);
+  }
+  function mountShareQrScan(overlay,share){
+    ensureQrScanStyles();
+    const root=overlay.querySelector('#waQrScan');if(!root)return;
+    const vf=root.querySelector('.wa-qr-viewfinder'),canvas=vf.querySelector('canvas'),ctx=canvas.getContext('2d');
+    const status=root.querySelector('.wa-qr-status'),link=root.querySelector('.wa-qr-link');
+    const targetUrl=shareUrl(share.token),parsed=new URL(targetUrl);
+    root.querySelector('.wa-qr-url').textContent=(parsed.host+parsed.pathname).slice(0,30);
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const springs=[];
+    const spring=(x,k,c)=>{const s={x,v:0,t:x,k,c:reduce?2*Math.sqrt(k):c};springs.push(s);return s};
+    const tune=(s,k,c)=>{s.k=k;s.c=reduce?2*Math.sqrt(k):c};
+    const step=(s,dt)=>{const a=-s.k*(s.x-s.t)-s.c*s.v;s.v+=a*dt;s.x+=s.v*dt};
+    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+    const N=21,P=4.4,MS=3.6,HALF=N*P/2,QR_WIDTH=110;
+    const QX=spring(-30,110,15),QY=spring(-20,110,15);
+    const BX=spring(0,190,19),BY=spring(0,190,19),BW=spring(HALF+26,240,20),BH=spring(HALF+26,240,20);
+    const BO=spring(.6,420,32),BK=spring(1,520,16),rows=Array.from({length:N},()=>spring(0,170,21));
+    const PILL=spring(0,230,24),CHECK=spring(0,520,16);
+    let width=0,height=0,clock=0,state='search',since=0,lastMove=-9,userUntil=0,drag=null,raf=0,last=performance.now(),timers=[];
+    const idle=()=>clock>=userUntil,touch=()=>{userUntil=clock+7};
+    const after=(time,fn)=>timers.push({time,fn});
+    const setState=s=>{state=s;since=clock};
+    const measure=()=>{width=vf.clientWidth;height=vf.clientHeight;const dpr=Math.min(2,devicePixelRatio||1);canvas.width=width*dpr;canvas.height=height*dpr;canvas.style.width=width+'px';canvas.style.height=height+'px';ctx.setTransform(dpr,0,0,dpr,0,0)};
+    const modules=[];let seed=11;
+    const random=()=>((seed=seed*16807%2147483647)/2147483647);
+    const finder=(r,c,top,left)=>{const y=r-top,x=c-left;if(x<0||y<0||x>6||y>6)return null;return x===0||x===6||y===0||y===6||(x>=2&&x<=4&&y>=2&&y<=4)};
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+      const f=finder(r,c,0,0)??finder(r,c,0,14)??finder(r,c,14,0);
+      let on;if(f!==null)on=f;else if((r<8&&c<8)||(r<8&&c>12)||(r>12&&c<8))on=false;else if(r===6)on=c%2===0;else if(c===6)on=r%2===0;else on=random()<.5;
+      if(on)modules.push({r,c,j:random()});
+    }
+    const limX=()=>Math.max(0,width/2-HALF-10),limY=()=>Math.max(0,height/2-HALF-10);
+    const collapse=()=>{setState('collapse');rows.forEach((s,r)=>after(reduce?0:r*.03,()=>s.t=1));after(reduce?0:.42,()=>{PILL.t=1;status.textContent='공유 링크를 찾았어요'});after(reduce?0:.85,()=>{setState('done');CHECK.t=1;link.style.pointerEvents='auto'})};
+    const lock=()=>{if(state!=='search')return;setState('lock');status.textContent='코드를 읽고 있어요';BO.t=1;BK.x=1.18;BK.v=0;after(reduce?0:.45,collapse)};
+    const rescan=()=>{if(state!=='done')return;setState('expand');status.textContent='QR 코드를 찾고 있어요';PILL.t=0;CHECK.t=0;link.style.pointerEvents='none';rows.forEach((s,r)=>after(reduce?0:.12+(N-1-r)*.022,()=>s.t=0));after(reduce?0:.75,()=>{setState('search');BO.t=.6;if(idle()){QX.t=34;QY.t=22}})};
+    const rubber=(v,lim)=>{const a=Math.abs(v);if(a<=lim)return v;const over=a-lim;return Math.sign(v)*(lim+24*(1-1/(over/24*.6+1)))};
+    vf.addEventListener('pointerdown',e=>{if(e.target.closest('.wa-qr-open'))return;touch();if(state==='done'){rescan();return}if(state!=='search')return;vf.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,qx:QX.t,qy:QY.t};tune(QX,900,50);tune(QY,900,50)});
+    vf.addEventListener('pointermove',e=>{if(!drag)return;touch();QX.t=rubber(drag.qx+e.clientX-drag.x,limX());QY.t=rubber(drag.qy+e.clientY-drag.y,limY());lastMove=clock});
+    const endDrag=()=>{if(!drag)return;drag=null;QX.t=clamp(QX.t,-limX(),limX());QY.t=clamp(QY.t,-limY(),limY());tune(QX,110,15);tune(QY,110,15)};
+    vf.addEventListener('pointerup',endDrag);vf.addEventListener('pointercancel',endDrag);
+    vf.addEventListener('keydown',e=>{const move={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(move&&state==='search'){e.preventDefault();touch();QX.t=clamp(QX.t+move[0],-limX(),limX());QY.t=clamp(QY.t+move[1],-limY(),limY());lastMove=clock}if(e.key==='Enter'){e.preventDefault();touch();state==='done'?rescan():lock()}if(e.key==='Escape'){touch();rescan()}});
+    root.querySelector('.wa-qr-open').addEventListener('click',e=>{e.stopPropagation();window.open(targetUrl,'_blank','noopener')});
+    const frame=dt=>{
+      clock+=dt;for(let i=timers.length-1;i>=0;i--){timers[i].time-=dt;if(timers[i].time<=0)timers.splice(i,1)[0].fn()}
+      for(let n=0;n<4;n++)springs.forEach(s=>step(s,dt/4));
+      const elapsed=clock-since,demo=idle()&&!reduce;
+      if(state==='search'){const speed=Math.hypot(QX.v,QY.v);if(demo){if(elapsed<2.2){QX.t=Math.sin(clock*1.1)*limX()*.8;QY.t=Math.sin(clock*.83+1.2)*limY()*.7}else{QX.t=0;QY.t=0;if(speed<5&&elapsed>2.9)lock()}}else if(!drag&&clock-lastMove>.5&&speed<5&&elapsed>.4)lock();BX.t=QX.x;BY.t=QY.x;const breathe=reduce?0:Math.sin(clock*3)*2;BW.t=BH.t=HALF+20+breathe}
+      else if(state==='lock'){BX.t=QX.x;BY.t=QY.x;BW.t=BH.t=HALF+7}
+      else if(state==='collapse'||state==='done'){BX.t=0;BY.t=0;BW.t=QR_WIDTH-1;BH.t=30;if(state==='done'||elapsed>.5)BO.t=0}
+      else if(state==='expand'){BX.t=QX.x;BY.t=QY.x;BW.t=BH.t=HALF+16}
+      if(demo&&state==='done'&&elapsed>2.8)rescan();
+    };
+    const render=()=>{
+      ctx.clearRect(0,0,width,height);const ox=width/2,oy=height/2,qx=ox+QX.x,qy=oy+QY.x;
+      ctx.fillStyle=getComputedStyle(root).getPropertyValue('--wa-qr-ink').trim()||'#171717';
+      for(const m of modules){const p=clamp(rows[m.r].x,0,1.05),hx=qx+(m.c-(N-1)/2)*P,hy=qy+(m.r-(N-1)/2)*P,tx=ox+(m.c-(N-1)/2)/((N-1)/2)*(QR_WIDTH-22),ty=oy+(m.j-.5)*10*(1-p),x=hx+(tx-hx)*p,y=hy+(ty-hy)*p,size=MS*(1-.45*clamp(p,0,1)),alpha=1-clamp((p-.72)/.28,0,1);if(alpha<=0)continue;ctx.globalAlpha=alpha;ctx.fillRect(x-size/2,y-size/2,size,size)}
+      const opacity=clamp(BO.x,0,1);if(opacity>.01){const k=BK.x,bx=ox+BX.x,by=oy+BY.x,w=BW.x*k,h=BH.x*k,L=15;ctx.globalAlpha=opacity;ctx.strokeStyle=getComputedStyle(root).getPropertyValue('--wa-qr-ink').trim()||'#171717';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sy])=>{const x=bx+sx*w,y=by+sy*h;ctx.moveTo(x,y-sy*L);ctx.lineTo(x,y);ctx.lineTo(x-sx*L,y)});ctx.stroke()}
+      ctx.globalAlpha=1;const pill=clamp(PILL.x,0,1),inset=((1-pill)*50).toFixed(2);link.style.clipPath='inset(0 '+inset+'% 0 '+inset+'% round 999px)';link.style.opacity=clamp(pill*3,0,1).toFixed(3);root.querySelector('.wa-qr-check').style.transform='scale('+clamp(CHECK.x,0,1.3).toFixed(3)+')';
+    };
+    const loop=now=>{if(!root.isConnected)return;const dt=Math.min((now-last)/1000,1/30);last=now;frame(dt);render();raf=requestAnimationFrame(loop)};
+    measure();const resize=()=>measure();window.addEventListener('resize',resize);
+    const observer=new MutationObserver(()=>{if(!root.isConnected){cancelAnimationFrame(raf);window.removeEventListener('resize',resize);observer.disconnect()}});
+    observer.observe(document.body,{childList:true,subtree:true});status.textContent='QR 코드를 찾고 있어요';link.style.pointerEvents='none';raf=requestAnimationFrame(loop);
+  }
+
   function openCollectionSharePreview(share,boxId) {
     const overlay=makeModal('<div class="wa-share-loading">이미지 미리보기를 준비하고 있어요…</div>');
     overlay.classList.add('wa-share-preview-overlay');
@@ -125,6 +210,11 @@
       '<div class="wa-preview-actions">'+
       '<button type="button" id="waSaveImage"><span>↓</span><strong>Save image</strong></button>'+
       '<button type="button" id="waNativeShare"><span>↗</span><strong>Share</strong></button></div>'+
+      '<section class="wa-qr-panel" id="waQrScan" aria-label="컬렉션 공유 QR 스캔">'+
+      '<div class="wa-qr-heading"><span>WATCH ARCHIVE / QR LINK</span><span class="wa-qr-status" aria-live="polite">QR 코드를 찾고 있어요</span></div>'+
+      '<div class="wa-qr-viewfinder" tabindex="0" role="application" aria-label="QR 코드 스캔 애니메이션. 드래그하거나 방향키로 조준하고 Enter로 읽을 수 있습니다.">'+
+      '<canvas aria-hidden="true"></canvas><div class="wa-qr-link"><span class="wa-qr-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="wa-qr-url"></span><button type="button" class="wa-qr-open" aria-label="공유 컬렉션 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8"/><path d="M9.5 8H16v6.5"/></svg></button></div></div>'+
+      '<p class="wa-qr-caption">공유 링크 스캔 모션 프리뷰입니다. 링크 버튼을 누르면 공개 컬렉션으로 이동합니다.</p></section>'+
       '<button type="button" class="wa-preview-disable" id="waDisableShare">컬렉션 공유 중단</button>';
     overlay.querySelector('#waShareContent').innerHTML=previewMarkup;
     let currentBlob=null,currentUrl=null;
@@ -154,6 +244,7 @@
     });
     overlay.querySelector('#waEditShare').addEventListener('click',()=>openShareEditor(boxId));
     overlay.querySelector('#waDisableShare').addEventListener('click',()=>disableCollectionShare(boxId));
+    mountShareQrScan(overlay,share);
     render().catch(error=>{console.error(error);overlay.querySelector('.wa-preview-loading').textContent='이미지 미리보기를 만들지 못했어요.'});
   }
 
