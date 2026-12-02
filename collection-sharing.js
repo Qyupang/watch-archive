@@ -202,19 +202,20 @@
     const previewMarkup=
       '<div class="wa-preview-user"><span class="wa-preview-avatar">Q</span><span><strong>WATCH ARCHIVE</strong><small>COLLECTION PREVIEW</small></span><button type="button" class="wa-preview-edit" id="waEditShare">편집</button></div>'+
       '<div class="wa-preview-stage"><img id="waPreviewImage" alt="컬렉션 이미지 카드 미리보기"><div class="wa-preview-loading">카드를 렌더링하고 있어요…</div></div>'+
-      '<div class="wa-preview-dots" aria-label="템플릿 선택"><button class="is-active" data-template="editorial">01</button><button data-template="gallery">02</button><button data-template="story">03</button></div>'+
-      '<div class="wa-preview-label">SELECT INFORMATION</div>'+
+      '<div class="wa-preview-dots" aria-label="템플릿 선택"><button class="is-active" data-template="editorial" aria-label="Editorial 템플릿">01</button><button data-template="gallery" aria-label="Gallery 템플릿">02</button><button data-template="story" aria-label="Story 템플릿">03</button></div>'+
+      '<section class="wa-preview-information" aria-labelledby="waPreviewInformationTitle">'+
+      '<div class="wa-preview-section-head"><strong id="waPreviewInformationTitle">SHOW ON COVER</strong><span>이미지에 표시할 정보</span></div>'+
       '<div class="wa-preview-toggles">'+
       '<label><input type="checkbox" data-option="nickname" '+(options.nickname?'checked':'')+'><span>컬렉터 이름</span></label>'+
-      '<label><input type="checkbox" data-option="note" checked><span>컬렉션 소개</span></label></div>'+
+      '<label><input type="checkbox" data-option="note" checked><span>컬렉션 소개</span></label></div></section>'+
       '<div class="wa-preview-actions">'+
-      '<button type="button" id="waSaveImage"><span>↓</span><strong>Save image</strong></button>'+
-      '<button type="button" id="waNativeShare"><span>↗</span><strong>Share</strong></button></div>'+
+      '<button type="button" id="waSaveImage"><span aria-hidden="true">↓</span><strong>Save image</strong></button>'+
+      '<button type="button" id="waNativeShare"><span aria-hidden="true">↗</span><strong>Share</strong></button></div>'+
       '<section class="wa-qr-panel" id="waQrScan" aria-label="컬렉션 공유 QR 스캔">'+
       '<div class="wa-qr-heading"><span>WATCH ARCHIVE / QR LINK</span><span class="wa-qr-status" aria-live="polite">QR 코드를 찾고 있어요</span></div>'+
       '<div class="wa-qr-viewfinder" tabindex="0" role="application" aria-label="QR 코드 스캔 애니메이션. 드래그하거나 방향키로 조준하고 Enter로 읽을 수 있습니다.">'+
       '<canvas aria-hidden="true"></canvas><div class="wa-qr-link"><span class="wa-qr-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="wa-qr-url"></span><button type="button" class="wa-qr-open" aria-label="공유 컬렉션 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8"/><path d="M9.5 8H16v6.5"/></svg></button></div></div>'+
-      '<p class="wa-qr-caption">공유 링크 스캔 모션 프리뷰입니다. 링크 버튼을 누르면 공개 컬렉션으로 이동합니다.</p></section>'+
+      '<p class="wa-qr-caption">스캔 모션이 완료되면 링크를 열어 공개 컬렉션을 확인할 수 있어요.</p></section>'+
       '<button type="button" class="wa-preview-disable" id="waDisableShare">컬렉션 공유 중단</button>';
     overlay.querySelector('#waShareContent').innerHTML=previewMarkup;
     let currentBlob=null,currentUrl=null;
