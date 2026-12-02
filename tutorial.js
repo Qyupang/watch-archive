@@ -50,6 +50,7 @@
  #waTutorialCard .wa-tut-next{margin-left:auto;border:1px solid var(--ink,#171717);background:var(--ink,#171717);color:var(--paper,#fffdf8);min-width:112px}
  #waTutorialCard .wa-tut-prev{border:1px solid var(--line,#d9d5cc);background:transparent;color:var(--ink,#171717)}
  #waTutorialCard .wa-tut-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+ #waTutorialCard .wa-tut-options[hidden],#waTutorialCard .wa-tut-news[hidden],#waTutorialCard .wa-tut-progress[hidden]{display:none!important}
  #waTutorialCard .wa-tut-option{min-height:58px;border:1px solid var(--line,#d9d5cc);border-radius:12px;background:transparent;color:var(--ink,#171717);text-align:left;padding:10px 12px}
  #waTutorialCard .wa-tut-option strong{display:block;font-size:12px}
  #waTutorialCard .wa-tut-option small{display:block;margin-top:4px;color:var(--muted,#77736b);font-size:10px}
