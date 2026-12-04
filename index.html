@@ -2785,6 +2785,7 @@ function validateBackupObject(backup){
  for(const key of ['watches','watch_photos','wear_logs','brands','watch_history'])if(!Array.isArray(d[key]))errors.push(key+' 목록이 배열 형식이 아닙니다.');
  if(d.collection_boxes!==undefined&&!Array.isArray(d.collection_boxes))errors.push('collection_boxes 목록이 배열 형식이 아닙니다.');
  if(d.collection_box_items!==undefined&&!Array.isArray(d.collection_box_items))errors.push('collection_box_items 목록이 배열 형식이 아닙니다.');
+ if(d.watch_timegrapher_measurements!==undefined&&!Array.isArray(d.watch_timegrapher_measurements))errors.push('watch_timegrapher_measurements 목록이 배열 형식이 아닙니다.');
  if(!d.photoFiles||typeof d.photoFiles!=='object'||Array.isArray(d.photoFiles))errors.push('사진 파일 목록(photoFiles)이 없습니다.');
  if(!Array.isArray(d.watches)||!Array.isArray(d.watch_photos)||!d.photoFiles||typeof d.photoFiles!=='object')return {valid:false,errors,warnings,summary:null};
  const watchIds=new Set(),photoIds=new Set(),paths=new Set();
