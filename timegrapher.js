@@ -7,6 +7,7 @@
  const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=(v,d=1)=>v===null||v===undefined||v===''?'—':Number(v).toFixed(d);
  const localNow=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+ const localInput=v=>{const d=new Date(v);if(Number.isNaN(d.getTime()))return localNow();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
  const available=()=>watches.filter(w=>w.status==='owned'&&w.possession_status!=='sold');
  const watchLabel=w=>[w.brand,w.model,w.reference].filter(Boolean).join(' · ');
  function timegrapherPage(){
@@ -33,7 +34,7 @@
   const r=editing?rows.find(x=>x.id===editing):null,latest=rows[0];
   $('tgContent').innerHTML='<section class="tg-section"><div class="tg-section-head"><h2>Latest Reading</h2><small>'+rows.length+' RECORDS</small></div><div class="tg-stats"><div class="tg-stat"><span>RATE</span><strong>'+(latest?(Number(latest.rate)>0?'+':'')+fmt(latest.rate,1):'—')+'</strong><small>sec / day</small></div><div class="tg-stat"><span>AMPLITUDE</span><strong>'+fmt(latest?.amplitude,0)+'</strong><small>degrees</small></div><div class="tg-stat"><span>BEAT ERROR</span><strong>'+fmt(latest?.beat_error,2)+'</strong><small>ms</small></div></div></section>'+(rows.length?chart():'')+
   '<section class="tg-section"><div class="tg-section-head"><h2>New Measurement</h2><small>MANUAL ENTRY</small></div><div class="tg-panel"><h3 class="tg-form-title">'+(r?'Edit Measurement':'Record Measurement')+'</h3><p class="tg-form-sub">타임그래퍼에서 확인한 값을 입력해 주세요.</p><form id="tgForm" onsubmit="saveTimegrapherMeasurement(event)"><div class="tg-form-grid">'+
-  '<div class="tg-field full"><label for="tgAt">MEASURED AT</label><input id="tgAt" type="datetime-local" required value="'+esc(r?.measured_at?.slice(0,16)||localNow())+'"></div>'+
+  '<div class="tg-field full"><label for="tgAt">MEASURED AT</label><input id="tgAt" type="datetime-local" required value="'+esc(r?.measured_at?localInput(r.measured_at):localNow())+'"></div>'+
   '<div class="tg-field full"><label for="tgPosition">POSITION</label><select id="tgPosition">'+Object.entries(positions).map(([k,v])=>'<option value="'+k+'" '+((r?.position||'dial_up')===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div>'+
   '<div class="tg-field"><label for="tgRate">RATE · SEC/DAY *</label><input id="tgRate" type="number" step=".1" min="-999" max="999" required placeholder="+5.0" value="'+esc(r?.rate??'')+'"></div>'+
   '<div class="tg-field"><label for="tgAmplitude">AMPLITUDE · °</label><input id="tgAmplitude" type="number" step="1" min="0" max="360" placeholder="270" value="'+esc(r?.amplitude??'')+'"></div>'+
