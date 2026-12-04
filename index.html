@@ -2736,7 +2736,7 @@ async function exportFullBackup(){
  setArchiveBackupProgress({status:'running',percent:2,message:'데이터 목록을 불러오는 중…',startedAt,finishedAt:null,donePhotos:0,totalPhotos:0});
  startArchiveBackupTimer();
  try{
-  const [watchRows,photoRows,wearRows,brandRows,historyRows,marketHistoryRows,boxRows,boxItemRows,timegrapherRows]=await Promise.all([archiveRows('watches'),archiveRows('watch_photos'),archiveRows('wear_logs'),archiveRows('brands'),archiveRows('watch_history'),archiveRows('watch_market_history'),archiveRows('collection_boxes'),archiveRows('collection_box_items'),archiveRows('watch_timegrapher_measurements')]);
+  const [watchRows,photoRows,wearRows,brandRows,historyRows,marketHistoryRows,boxRows,boxItemRows,timegrapherRows,timegrapherSessions]=await Promise.all([archiveRows('watches'),archiveRows('watch_photos'),archiveRows('wear_logs'),archiveRows('brands'),archiveRows('watch_history'),archiveRows('watch_market_history'),archiveRows('collection_boxes'),archiveRows('collection_box_items'),archiveRows('watch_timegrapher_measurements'),archiveRows('watch_timegrapher_sessions')]);
   const photoPaths=[...new Set([...photoRows.map(p=>p.storage_path),...boxRows.map(b=>b.cover_image_path)].filter(Boolean))],photoFiles={};
   setArchiveBackupProgress({percent:10,message:'시계와 기록을 불러왔어요. 사진 목록을 확인 중…',totalPhotos:photoPaths.length,donePhotos:0});
   if(photoPaths.length){
@@ -2751,7 +2751,7 @@ async function exportFullBackup(){
    }
   }else setArchiveBackupProgress({percent:85,message:'사진이 없어 기록 데이터를 정리하고 있습니다…',donePhotos:0,totalPhotos:0});
   setArchiveBackupProgress({percent:88,message:'백업 JSON 파일을 구성하는 중…'});
-  const backup={format:'watch-archive-backup',schemaVersion:1,createdAt:new Date().toISOString(),accountEmail:currentUser.email||null,data:{watches:watchRows,watch_photos:photoRows,wear_logs:wearRows,brands:brandRows,watch_history:historyRows,watch_market_history:marketHistoryRows,collection_boxes:boxRows,collection_box_items:boxItemRows,watch_timegrapher_measurements:timegrapherRows,photoFiles,local:{brands:localStorage.getItem(BRANDS_KEY),budget:localStorage.getItem(BUDGET_KEY),showVersion:localStorage.getItem(VERSION_VISIBLE_KEY)}}};
+  const backup={format:'watch-archive-backup',schemaVersion:1,createdAt:new Date().toISOString(),accountEmail:currentUser.email||null,data:{watches:watchRows,watch_photos:photoRows,wear_logs:wearRows,brands:brandRows,watch_history:historyRows,watch_market_history:marketHistoryRows,collection_boxes:boxRows,collection_box_items:boxItemRows,watch_timegrapher_measurements:timegrapherRows,watch_timegrapher_sessions:timegrapherSessions,photoFiles,local:{brands:localStorage.getItem(BRANDS_KEY),budget:localStorage.getItem(BUDGET_KEY),showVersion:localStorage.getItem(VERSION_VISIBLE_KEY)}}};
   setArchiveBackupProgress({percent:95,message:'백업 파일을 생성하고 있어요…'});
   downloadArchiveFile('watch-archive-backup-'+archiveDateStamp()+'.json',JSON.stringify(backup),'application/json;charset=utf-8');
   setArchiveBackupProgress({status:'complete',percent:100,message:'백업 파일 생성이 완료됐어요.',finishedAt:Date.now(),donePhotos:photoPaths.length,totalPhotos:photoPaths.length});
@@ -2786,6 +2786,7 @@ function validateBackupObject(backup){
  if(d.collection_boxes!==undefined&&!Array.isArray(d.collection_boxes))errors.push('collection_boxes 목록이 배열 형식이 아닙니다.');
  if(d.collection_box_items!==undefined&&!Array.isArray(d.collection_box_items))errors.push('collection_box_items 목록이 배열 형식이 아닙니다.');
  if(d.watch_timegrapher_measurements!==undefined&&!Array.isArray(d.watch_timegrapher_measurements))errors.push('watch_timegrapher_measurements 목록이 배열 형식이 아닙니다.');
+ if(d.watch_timegrapher_sessions!==undefined&&!Array.isArray(d.watch_timegrapher_sessions))errors.push('watch_timegrapher_sessions 목록이 배열 형식이 아닙니다.');
  if(!d.photoFiles||typeof d.photoFiles!=='object'||Array.isArray(d.photoFiles))errors.push('사진 파일 목록(photoFiles)이 없습니다.');
  if(!Array.isArray(d.watches)||!Array.isArray(d.watch_photos)||!d.photoFiles||typeof d.photoFiles!=='object')return {valid:false,errors,warnings,summary:null};
  const watchIds=new Set(),photoIds=new Set(),paths=new Set();
@@ -2922,6 +2923,7 @@ async function restoreFullBackup(input){
   }
   if(Array.isArray(d.wear_logs)&&d.wear_logs.length){const {error}=await supabaseClient.from('wear_logs').upsert(d.wear_logs.map(x=>({...x,user_id:currentUser.id})),{onConflict:'user_id,wear_date'});if(error)throw new Error('착용 기록 복원 실패: '+error.message)}
   if(Array.isArray(d.watch_history)&&d.watch_history.length){const {error}=await supabaseClient.from('watch_history').upsert(d.watch_history.map(x=>({...x,user_id:currentUser.id})),{onConflict:'id'});if(error)throw new Error('시계 이력 복원 실패: '+error.message)}
+  if(Array.isArray(d.watch_timegrapher_sessions)&&d.watch_timegrapher_sessions.length){const {error}=await supabaseClient.from('watch_timegrapher_sessions').upsert(d.watch_timegrapher_sessions.map(x=>({...x,user_id:currentUser.id})),{onConflict:'id'});if(error)throw new Error('타임그래퍼 세션 복원 실패: '+error.message)}
   if(Array.isArray(d.watch_timegrapher_measurements)&&d.watch_timegrapher_measurements.length){const {error}=await supabaseClient.from('watch_timegrapher_measurements').upsert(d.watch_timegrapher_measurements.map(x=>({...x,user_id:currentUser.id})),{onConflict:'id'});if(error)throw new Error('타임그래퍼 기록 복원 실패: '+error.message)}
   if(Array.isArray(d.watch_market_history)&&d.watch_market_history.length){const {error}=await supabaseClient.from('watch_market_history').upsert(d.watch_market_history.map(x=>({...x,user_id:currentUser.id})),{onConflict:'id'});if(error)throw new Error('중고 거래 이력 복원 실패: '+error.message)}
   if(Array.isArray(d.collection_boxes)&&d.collection_boxes.length){const restoredBoxes=[];for(const row of d.collection_boxes){let cover_image_path=row.cover_image_path||null;if(cover_image_path){const embedded=d.photoFiles?.[cover_image_path];if(!embedded?.data)throw new Error('보관함 대표 사진이 백업에 없습니다: '+cover_image_path);const blob=await(await fetch(embedded.data)).blob(),newPath=currentUser.id+'/boxes/'+row.id+'/'+uid()+'.jpg';const {error:uploadError}=await supabaseClient.storage.from('watch-photos').upload(newPath,blob,{contentType:embedded.contentType||blob.type||'image/jpeg',cacheControl:'3600',upsert:true});if(uploadError)throw new Error('보관함 대표 사진 복원 실패: '+uploadError.message);cover_image_path=newPath}restoredBoxes.push({...row,user_id:currentUser.id,cover_image_path})}const {error}=await supabaseClient.from('collection_boxes').upsert(restoredBoxes,{onConflict:'id'});if(error)throw new Error('보관함 복원 실패: '+error.message)}
