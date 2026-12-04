@@ -4,7 +4,7 @@
  const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
  const positions={dial_up:'Dial Up',dial_down:'Dial Down',crown_up:'Crown Up',crown_down:'Crown Down',crown_left:'Crown Left',crown_right:'Crown Right',other:'Other'};
  let watchId=null,rows=[],editing=null;
- const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const $=id=>document.getElementById(String(id).replace(/^#/,'').trim()),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=(v,d=1)=>v===null||v===undefined||v===''?'—':Number(v).toFixed(d);
  const localNow=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
  const localInput=v=>{const d=new Date(v);if(Number.isNaN(d.getTime()))return localNow();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
