@@ -33,7 +33,7 @@
  };
  let tourName='overview',steps=[],index=0,active=false,layer=null,card=null,spot=null,launcher=null,mode='tour';
  const NEWS={version:'2.0',title:'A more helpful Watch Archive',items:['화면 위에서 실제 UI를 강조하는 단계별 사용 안내','My Watches, Collections, Wear 등 기능별 가이드','새로운 기능과 변경점을 알려주는 What’s New']};
- const css=`#waTutorialLauncher{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(108px + env(safe-area-inset-bottom,0px));z-index:9900;width:32px;height:32px;min-width:32px;min-height:32px;padding:0;display:grid;place-items:center;border:1px solid var(--line,#d9d5cc);border-radius:50%;background:var(--paper,#fffdf8);color:var(--muted,#77736b);box-shadow:0 2px 8px #00000010;font:600 14px Georgia,serif;line-height:1;opacity:.88;}
+ const css=`#waTutorialLauncher{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(108px + env(safe-area-inset-bottom,0px));z-index:9900;width:32px;height:32px;min-width:32px;min-height:32px;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;box-sizing:border-box!important;appearance:none;-webkit-appearance:none;border:1px solid var(--line,#d9d5cc);border-radius:50%;background:var(--paper,#fffdf8);color:var(--muted,#77736b);box-shadow:0 2px 8px #00000010;font-family:Georgia,serif;font-size:14px;font-weight:600;line-height:1!important;opacity:.88;}
  #waTutorialLayer{position:fixed;inset:0;z-index:10000;pointer-events:none}
  #waTutorialShade{position:fixed;inset:0;background:rgba(20,18,15,.62);pointer-events:auto}
  #waTutorialSpot{position:fixed;z-index:2;border:1.5px solid #f7f4ec;border-radius:13px;box-shadow:0 0 0 5px rgba(247,244,236,.16);pointer-events:none;transition:all .22s ease}
