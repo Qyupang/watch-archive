@@ -1468,7 +1468,7 @@ async function saveValuation(id){
  closeValuation();await load(true);portfolioPage();toast(historyError?'평가 정보는 저장했지만 변경 이력은 저장하지 못했어요':'평가 정보를 저장했어요');
 }
 function nav(active='watches'){
- const moreActive=['more','timeline','photos','settings','profile'].includes(active);
+ const moreActive=['more','timeline','photos','settings','profile','timegrapher'].includes(active);
  return`<nav class="navbar" aria-label="Main navigation"><div class="navin">
  <button class="nav ${active==='watches'?'active':''}" aria-current="${active==='watches'?'page':'false'}" onclick="navigateMainTab('watches')"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span>Watches</button>
  <button class="nav ${active==='boxes'?'active':''}" aria-current="${active==='boxes'?'page':'false'}" onclick="navigateMainTab('boxes')"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 4v5m6-5v5"/></svg></span>Collections</button>
@@ -1479,7 +1479,7 @@ function nav(active='watches'){
 }
 
 
-const mainTabScrollPositions={watches:null,boxes:null,timeline:null,portfolio:null,wear:null,photos:null,settings:null,profile:null,more:null};
+const mainTabScrollPositions={watches:null,boxes:null,timeline:null,portfolio:null,wear:null,photos:null,settings:null,profile:null,more:null,timegrapher:null};
 let activeMainTab='watches';
 function mainPageScrollY(){
  const y=window.scrollY;
@@ -1497,7 +1497,7 @@ function restoreMainTabScroll(y){
  }));
 }
 function navigateMainTab(next){
- const allowed=['watches','boxes','timeline','portfolio','wear','photos','settings','profile','more'];
+ const allowed=['watches','boxes','timeline','portfolio','wear','photos','settings','profile','more','timegrapher'];
  const target=allowed.includes(next)?next:'watches';
  if(target===activeMainTab){
   // Re-tapping the active bottom tab returns the current page to its top.
@@ -1518,6 +1518,7 @@ function navigateMainTab(next){
  else if(target==='photos')photosPage();
  else if(target==='settings')settings();
  else if(target==='profile')profilePage();
+ else if(target==='timegrapher')timegrapherPage();
  else morePage();
  restoreMainTabScroll(restoreY===null?0:restoreY);
 }
@@ -2735,7 +2736,7 @@ async function exportFullBackup(){
  setArchiveBackupProgress({status:'running',percent:2,message:'데이터 목록을 불러오는 중…',startedAt,finishedAt:null,donePhotos:0,totalPhotos:0});
  startArchiveBackupTimer();
  try{
-  const [watchRows,photoRows,wearRows,brandRows,historyRows,marketHistoryRows,boxRows,boxItemRows]=await Promise.all([archiveRows('watches'),archiveRows('watch_photos'),archiveRows('wear_logs'),archiveRows('brands'),archiveRows('watch_history'),archiveRows('watch_market_history'),archiveRows('collection_boxes'),archiveRows('collection_box_items')]);
+  const [watchRows,photoRows,wearRows,brandRows,historyRows,marketHistoryRows,boxRows,boxItemRows,timegrapherRows]=await Promise.all([archiveRows('watches'),archiveRows('watch_photos'),archiveRows('wear_logs'),archiveRows('brands'),archiveRows('watch_history'),archiveRows('watch_market_history'),archiveRows('collection_boxes'),archiveRows('collection_box_items'),archiveRows('watch_timegrapher_measurements')]);
   const photoPaths=[...new Set([...photoRows.map(p=>p.storage_path),...boxRows.map(b=>b.cover_image_path)].filter(Boolean))],photoFiles={};
   setArchiveBackupProgress({percent:10,message:'시계와 기록을 불러왔어요. 사진 목록을 확인 중…',totalPhotos:photoPaths.length,donePhotos:0});
   if(photoPaths.length){
@@ -2750,7 +2751,7 @@ async function exportFullBackup(){
    }
   }else setArchiveBackupProgress({percent:85,message:'사진이 없어 기록 데이터를 정리하고 있습니다…',donePhotos:0,totalPhotos:0});
   setArchiveBackupProgress({percent:88,message:'백업 JSON 파일을 구성하는 중…'});
-  const backup={format:'watch-archive-backup',schemaVersion:1,createdAt:new Date().toISOString(),accountEmail:currentUser.email||null,data:{watches:watchRows,watch_photos:photoRows,wear_logs:wearRows,brands:brandRows,watch_history:historyRows,watch_market_history:marketHistoryRows,collection_boxes:boxRows,collection_box_items:boxItemRows,photoFiles,local:{brands:localStorage.getItem(BRANDS_KEY),budget:localStorage.getItem(BUDGET_KEY),showVersion:localStorage.getItem(VERSION_VISIBLE_KEY)}}};
+  const backup={format:'watch-archive-backup',schemaVersion:1,createdAt:new Date().toISOString(),accountEmail:currentUser.email||null,data:{watches:watchRows,watch_photos:photoRows,wear_logs:wearRows,brands:brandRows,watch_history:historyRows,watch_market_history:marketHistoryRows,collection_boxes:boxRows,collection_box_items:boxItemRows,watch_timegrapher_measurements:timegrapherRows,photoFiles,local:{brands:localStorage.getItem(BRANDS_KEY),budget:localStorage.getItem(BUDGET_KEY),showVersion:localStorage.getItem(VERSION_VISIBLE_KEY)}}};
   setArchiveBackupProgress({percent:95,message:'백업 파일을 생성하고 있어요…'});
   downloadArchiveFile('watch-archive-backup-'+archiveDateStamp()+'.json',JSON.stringify(backup),'application/json;charset=utf-8');
   setArchiveBackupProgress({status:'complete',percent:100,message:'백업 파일 생성이 완료됐어요.',finishedAt:Date.now(),donePhotos:photoPaths.length,totalPhotos:photoPaths.length});
@@ -2920,6 +2921,7 @@ async function restoreFullBackup(input){
   }
   if(Array.isArray(d.wear_logs)&&d.wear_logs.length){const {error}=await supabaseClient.from('wear_logs').upsert(d.wear_logs.map(x=>({...x,user_id:currentUser.id})),{onConflict:'user_id,wear_date'});if(error)throw new Error('착용 기록 복원 실패: '+error.message)}
   if(Array.isArray(d.watch_history)&&d.watch_history.length){const {error}=await supabaseClient.from('watch_history').upsert(d.watch_history.map(x=>({...x,user_id:currentUser.id})),{onConflict:'id'});if(error)throw new Error('시계 이력 복원 실패: '+error.message)}
+  if(Array.isArray(d.watch_timegrapher_measurements)&&d.watch_timegrapher_measurements.length){const {error}=await supabaseClient.from('watch_timegrapher_measurements').upsert(d.watch_timegrapher_measurements.map(x=>({...x,user_id:currentUser.id})),{onConflict:'id'});if(error)throw new Error('타임그래퍼 기록 복원 실패: '+error.message)}
   if(Array.isArray(d.watch_market_history)&&d.watch_market_history.length){const {error}=await supabaseClient.from('watch_market_history').upsert(d.watch_market_history.map(x=>({...x,user_id:currentUser.id})),{onConflict:'id'});if(error)throw new Error('중고 거래 이력 복원 실패: '+error.message)}
   if(Array.isArray(d.collection_boxes)&&d.collection_boxes.length){const restoredBoxes=[];for(const row of d.collection_boxes){let cover_image_path=row.cover_image_path||null;if(cover_image_path){const embedded=d.photoFiles?.[cover_image_path];if(!embedded?.data)throw new Error('보관함 대표 사진이 백업에 없습니다: '+cover_image_path);const blob=await(await fetch(embedded.data)).blob(),newPath=currentUser.id+'/boxes/'+row.id+'/'+uid()+'.jpg';const {error:uploadError}=await supabaseClient.storage.from('watch-photos').upload(newPath,blob,{contentType:embedded.contentType||blob.type||'image/jpeg',cacheControl:'3600',upsert:true});if(uploadError)throw new Error('보관함 대표 사진 복원 실패: '+uploadError.message);cover_image_path=newPath}restoredBoxes.push({...row,user_id:currentUser.id,cover_image_path})}const {error}=await supabaseClient.from('collection_boxes').upsert(restoredBoxes,{onConflict:'id'});if(error)throw new Error('보관함 복원 실패: '+error.message)}
   if(Array.isArray(d.collection_box_items)&&d.collection_box_items.length){const {error}=await supabaseClient.from('collection_box_items').upsert(d.collection_box_items.map(x=>({...x,user_id:currentUser.id})),{onConflict:'id'});if(error)throw new Error('보관함 시계 복원 실패: '+error.message)}
@@ -3021,6 +3023,7 @@ function morePage(){
  const items=[
   {key:'profile',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-4 3.3-6 7.5-6s6.7 2 7.5 6"/></svg>',title:'Profile',desc:'컬렉터 이름과 프로필 관리'},
   {key:'photos',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m5 18 5-4 3 2 3-3 3.5 4"/></svg>',title:'Photos',desc:'전체 시계 사진 아카이브'},
+  {key:'timegrapher',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l4 2M7 3l-2 2m12-2 2 2"/></svg>',title:'Timegrapher',desc:'시계별 무브먼트 측정값과 오차 기록'},
   {key:'timeline',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5M5 5l-3 3M5 5l3 3M10 7h9M10 12h7M10 17h5"/></svg>',title:'Timeline',desc:'컬렉션의 구매 및 판매 기록'},
   {key:'settings',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--paper)"/><circle cx="15" cy="12" r="2" fill="var(--paper)"/><circle cx="10" cy="18" r="2" fill="var(--paper)"/></svg>',title:'Settings',desc:'앱 설정, 데이터 백업 및 계정 관리'}
  ];
@@ -3109,5 +3112,5 @@ const fieldLabelObserver=new MutationObserver(bindAccessibleFieldLabels);fieldLa
 boot().catch(error=>{console.error('[Watch Archive] Unhandled startup error',error);authScreen('앱 초기화 중 오류가 발생했어요. 페이지를 새로고침해 주세요.')});
 
 (function(){const splash=document.getElementById('startupSplash');if(!splash)return;const hide=()=>splash.classList.add('is-hidden');window.addEventListener('load',()=>setTimeout(hide,1500),{once:true});setTimeout(hide,2200)})();
-</script><script src="tutorial.js"></script><script src="ai-export.js"></script><script src="collection-sharing.js"></script><script src="to-buy.js"></script>
+</script><script src="tutorial.js"></script><script src="ai-export.js"></script><script src="collection-sharing.js"></script><script src="to-buy.js"></script><script src="timegrapher.js"></script>
 </body></html>
